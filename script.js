@@ -3,23 +3,32 @@ const $$ = (s) => [...document.querySelectorAll(s)];
 const R = document.documentElement;
 const themeBtn = $("#th");
 
-// ---------- Theme toggle (remembers your choice) ----------
-const syncIcon = () =>
-  (themeBtn.textContent = R.dataset.theme === "dark" ? "☾" : "☀");
+// ---------- Bascule de thème (mémorise votre choix) ----------
+const syncIcon = () => {
+  const isDark = R.dataset.theme === "dark";
+  themeBtn.textContent = isDark ? "☾" : "☀";
+  themeBtn.setAttribute(
+    "aria-label",
+    isDark ? "Passer au thème clair" : "Passer au thème sombre"
+  );
+};
+
 try {
   const saved = localStorage.getItem("ta-theme");
-  if (saved) R.dataset.theme = saved;
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  R.dataset.theme = saved || (prefersDark ? "dark" : "light");
 } catch (e) {}
+
 syncIcon();
 
-themeBtn.onclick = () => {
+themeBtn.addEventListener("click", () => {
   const next = R.dataset.theme === "dark" ? "light" : "dark";
   R.dataset.theme = next;
   try {
     localStorage.setItem("ta-theme", next);
   } catch (e) {}
   syncIcon();
-};
+});
 
 // ---------- Footer year ----------
 $("#y").textContent = new Date().getFullYear();
