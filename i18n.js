@@ -208,22 +208,30 @@ const T = {
   "Back to top ↑": ["Retour en haut ↑", "العودة للأعلى ↑"],
 };
 
+// ---------- Sélecteur de langue côté client (en / fr / ar) ----------
 (() => {
   const R = document.documentElement;
   const sel = document.getElementById("lang");
   const IDX = { fr: 0, ar: 1 };
   const original = new WeakMap();
+  const dict = typeof T === "object" && T !== null ? T : {};
 
-  // Every visible text node, except scripts, styles and the typing terminal
+  // Parcourt les nœuds texte visibles hors scripts, styles et #term
   const textNodes = () => {
+    if (!document.body) return [];
     const walker = document.createTreeWalker(
       document.body,
       NodeFilter.SHOW_TEXT,
       {
-        acceptNode: (n) =>
-          !n.nodeValue.trim() || n.parentElement.closest("script,style,#term")
+        acceptNode: (n) => {
+          const parent = n.parentElement;
+          if (!n.nodeValue.trim() || !parent) {
+            return NodeFilter.FILTER_REJECT;
+          }
+          return parent.closest("script,style,#term")
             ? NodeFilter.FILTER_REJECT
-            : NodeFilter.FILTER_ACCEPT,
+            : NodeFilter.FILTER_ACCEPT;
+        },
       }
     );
     const list = [];
@@ -232,29 +240,35 @@ const T = {
   };
 
   function setLang(lang) {
-    if (lang !== "en" && !(lang in IDX)) lang = "en";
-    R.lang = lang;
-    R.dir = lang === "ar" ? "rtl" : "ltr";
-    sel.value = lang;
+    const normalized = lang === "en" || lang in IDX ? lang : "en";
+    R.lang = normalized;
+    R.dir = normalized === "ar" ? "rtl" : "ltr";
+    if (sel) sel.value = normalized;
 
     for (const node of textNodes()) {
       if (!original.has(node)) original.set(node, node.nodeValue);
-      const text = original.get(node);
-      const key = text.trim();
-      const translated = lang !== "en" && T[key] && T[key][IDX[lang]];
-      node.nodeValue = translated ? text.replace(key, () => translated) : text;
+      const raw = original.get(node);
+      const key = raw.trim();
+      const entry = normalized !== "en" ? dict[key] : null;
+      const translated = entry ? entry[IDX[normalized]] : null;
+      node.nodeValue = translated ? raw.replace(key, () => translated) : raw;
     }
+
     try {
-      localStorage.setItem("ta-lang", lang);
-    } catch (e) {}
+      localStorage.setItem("ta-lang", normalized);
+    } catch (_) {}
   }
 
-  sel.onchange = () => setLang(sel.value);
+  if (sel) {
+    sel.addEventListener("change", () => setLang(sel.value));
+  }
 
-  // Start language: ?lang=fr in the URL, then saved choice, then browser language
+  // Ordre de priorité : ?lang= dans l'URL > localStorage > langue du navigateur
   let start = new URLSearchParams(location.search).get("lang");
   try {
     start = start || localStorage.getItem("ta-lang");
-  } catch (e) {}
+  } catch (_) {}
+
   setLang(start || (navigator.language || "en").slice(0, 2));
+})();
 })();
