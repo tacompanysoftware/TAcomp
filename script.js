@@ -4,7 +4,8 @@ const R = document.documentElement;
 const themeBtn = $("#th");
 
 // ---------- Theme toggle (remembers your choice) ----------
-const syncIcon = () => (themeBtn.textContent = R.dataset.theme === "dark" ? "☾" : "☀");
+const syncIcon = () =>
+  (themeBtn.textContent = R.dataset.theme === "dark" ? "☾" : "☀");
 try {
   const saved = localStorage.getItem("ta-theme");
   if (saved) R.dataset.theme = saved;
@@ -14,7 +15,9 @@ syncIcon();
 themeBtn.onclick = () => {
   const next = R.dataset.theme === "dark" ? "light" : "dark";
   R.dataset.theme = next;
-  try { localStorage.setItem("ta-theme", next); } catch (e) {}
+  try {
+    localStorage.setItem("ta-theme", next);
+  } catch (e) {}
   syncIcon();
 };
 
@@ -81,8 +84,16 @@ $("#f").onsubmit = (e) => {
   e.preventDefault();
   const subject = encodeURIComponent("Project inquiry from " + $("#n").value);
   const body = encodeURIComponent(
-    $("#m").value + "\n\nType: " + $("#t").value + "\nFrom: " + $("#n").value + " (" + $("#e").value + ")"
+    $("#m").value +
+      "\n\nType: " +
+      $("#t").value +
+      "\nFrom: " +
+      $("#n").value +
+      " (" +
+      $("#e").value +
+      ")"
   );
-  location.href = "mailto:YOUR-EMAIL@example.com?subject=" + subject + "&body=" + body;
+  location.href =
+    "mailto:YOUR-EMAIL@example.com?subject=" + subject + "&body=" + body;
   $("#fn").textContent = "Opening your email app…";
 };
