@@ -160,3 +160,21 @@ html[lang=ar] h1,html[lang=ar] h2{line-height:1.25}
 @media(max-width:860px){nav ul{display:none}.hero .w,.ab,.ct{grid-template-columns:1fr}.grid3,.work,.steps{grid-template-columns:1fr 1fr}.hero{padding-top:120px}section{padding:80px 0}}
 @media(max-width:560px){.grid3,.work,.steps,.team{grid-template-columns:1fr}.btn.hide{display:none}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+/* TECH FONT STYLE */
+body {
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+h1, h2, h3, .btn {
+    font-family: 'Space Grotesk', sans-serif;
+}
+
+/* Keep technical elements */
+.mono, .term, .tags span, select.lang {
+    font-family: 'JetBrains Mono', monospace;
+}
+
+/* Arabic font */
+html[lang="ar"] body {
+    font-family: 'Cairo', sans-serif;
+}
