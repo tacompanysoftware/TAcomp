@@ -103,6 +103,6 @@ $("#f").onsubmit = (e) => {
       ")"
   );
   location.href =
-    "mailto:tac0mpany@gmail.com?subject=" + subject + "&body=" + body;
+    "mailto:tac0mpny@gmail.com?subject=" + subject + "&body=" + body;
   $("#fn").textContent = "Opening your email app…";
 };
